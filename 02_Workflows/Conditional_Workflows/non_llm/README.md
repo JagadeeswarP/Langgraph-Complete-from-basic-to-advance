@@ -1,21 +1,29 @@
-# Non-LLM Conditional Workflow: Quadratic Equation Solver
+# Non-LLM Conditional Workflow — Quadratic Equation
 
-This example demonstrates LangGraph conditional routing using only Python mathematics. It does not call an LLM or need an API key.
+The implementation follows a modular Python package structure. The executable source lives under `src/langgraph_tutorials/quadratic_equation/`; this folder contains the learning guide and examples.
 
-## 1. Files
+## Project files
 
-- `main.py` — complete executable workflow.
-- `requirements.txt` — Python dependency.
+```text
+src/langgraph_tutorials/quadratic_equation/
+├── __init__.py
+├── state.py
+├── nodes.py
+├── graph.py
+└── main.py
+tests/
+└── test_quadratic_equation.py
+```
 
-## 2. Install and run
+## Setup
 
-Use Python 3.10 or newer.
+From the repository root:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate the environment.
 
 **Windows PowerShell**
 ```powershell
@@ -27,104 +35,81 @@ Activate the environment:
 source .venv/bin/activate
 ```
 
-Install and run:
+Install the project and test dependency:
 
 ```bash
-pip install -r requirements.txt
-python main.py
+pip install -e ".[dev]"
 ```
 
-## 3. Understand every part of main.py
+Run the application:
 
-### Lines 1–4: imports
+```bash
+quadratic-workflow
+```
 
-- `from math import sqrt` imports the square-root function used by the quadratic formula.
-- `TypedDict` lets us describe the keys and value types stored in graph state.
-- `START` and `END` mark the graph's entry and exit.
-- `StateGraph` is the builder used to define the graph.
+Or run the module directly:
 
-### Lines 7–15: state schema
+```bash
+python -m langgraph_tutorials.quadratic_equation.main
+```
 
-`QuadraticState` describes the shared information moving through the graph:
+Run tests:
 
-- `a`, `b`, `c`: coefficients of the equation.
-- `discriminant`: calculated value of b² - 4ac.
-- `roots`: the calculated roots.
-- `result`: a human-readable explanation.
+```bash
+pytest
+```
 
-`total=False` means that every key is not required to exist at the beginning. Nodes add values as the graph executes.
+## Understand every file
 
-### Lines 18–21: calculate_discriminant
+### 1. `state.py` — shared graph state
 
-The node reads a, b, and c from state, calculates D = b² - 4ac, and returns a dictionary containing the state update. LangGraph merges this update into the graph state.
+`QuadraticState` is a `TypedDict` describing the data that nodes can read and update:
+- `a`, `b`, `c`: equation coefficients.
+- `discriminant`: value of b² - 4ac.
+- `roots`: calculated roots.
+- `result`: explanatory message.
 
-### Lines 24–33: route_by_discriminant
+`total=False` allows the graph to begin with only the coefficients; later nodes add the discriminant, roots, and result.
 
-This is the routing function, not a graph node. It reads the discriminant and returns one route key:
+### 2. `nodes.py` — node and routing functions
 
-- Positive → `two_real_roots`
-- Zero → `repeated_root`
-- Negative → `complex_roots`
+Each node is a regular Python function. It receives the current state and returns a dictionary containing only the state updates.
 
-The returned string must match a key in the conditional-edge mapping.
+- `calculate_discriminant`: calculates D = b² - 4ac.
+- `route_by_discriminant`: returns a route key based on whether D is positive, zero, or negative. This is a routing function, not a graph node.
+- `calculate_two_real_roots`: applies the quadratic formula when D > 0.
+- `calculate_repeated_root`: calculates the repeated root when D = 0.
+- `calculate_complex_roots`: calculates complex conjugate roots when D < 0.
 
-### Lines 36–48: calculate_two_real_roots
+### 3. `graph.py` — graph construction
 
-When D is positive, the square root of D is real. The node applies:
+- Imports the state schema and functions.
+- Creates a `StateGraph(QuadraticState)`.
+- Registers each calculation function with `add_node`.
+- Connects `START` to `calculate_discriminant`.
+- Uses `add_conditional_edges` to map the route key to the matching root-calculation node.
+- Connects all three branch nodes to `END`.
+- Calls `compile()` to create an executable graph.
+- Exposes `solve_quadratic`, which validates that a is not zero and invokes the compiled graph with the initial state.
 
-`x = (-b ± √D) / (2a)`
+### 4. `main.py` — application entry point
 
-It returns both roots and a result message.
+Reads the three coefficients, converts them to floats, calls `solve_quadratic`, and prints the discriminant, result message, and roots. The `if __name__ == "__main__"` guard makes the module executable without running the CLI when it is imported.
 
-### Lines 51–61: calculate_repeated_root
+### 5. `__init__.py` — package interface
 
-When D is zero, both solutions are the same. The root is `-b / (2a)`. The node returns that value twice to represent the repeated pair.
+Exports `build_graph` and `solve_quadratic`, allowing other Python modules to import the public workflow API from the package.
 
-### Lines 64–79: calculate_complex_roots
+### 6. `tests/test_quadratic_equation.py` — automated tests
 
-When D is negative, `sqrt(-D)` is real and becomes the imaginary component. The two roots have the same real component and opposite imaginary components.
+Tests all three discriminant branches and verifies that a zero leading coefficient is rejected.
 
-### Lines 82–107: build_graph
-
-1. `StateGraph(QuadraticState)` creates a graph builder using our state schema.
-2. `add_node` registers the four Python functions as graph nodes.
-3. `add_edge(START, ...)` connects the graph entry to the discriminant calculation.
-4. `add_conditional_edges` runs the routing function after the discriminant node and maps each returned key to its destination node.
-5. Each calculation node connects to `END`.
-6. `compile()` turns the builder into an executable graph.
-
-### Line 110: compile the graph
-
-`quadratic_graph = build_graph()` builds the graph once so it can be invoked whenever a user submits coefficients.
-
-### Lines 113–118: solve_quadratic
-
-This function rejects `a = 0`, because that would not be a quadratic equation. Then `invoke()` starts graph execution with the three coefficients as the initial state. It returns the final state after the selected branch finishes.
-
-### Lines 121–143: main function
-
-- Prints the equation format.
-- Reads three coefficients and converts them to floating-point numbers.
-- Calls `solve_quadratic`.
-- Prints the discriminant, branch message, and roots.
-- Catches invalid numeric input and the zero-`a` validation error.
-
-### Lines 146–147: Python entry point
-
-The `if __name__ == "__main__"` guard calls `main()` only when this file is executed directly, not when it is imported by another Python file.
-
-## 4. Execution examples and expected output
+## Execution examples
 
 ### Example A — two distinct real roots
 
-Input:
-```text
-a = 1
-b = -5
-c = 6
-```
+Input coefficients: `a=1, b=-5, c=6`.
 
-Expected terminal session:
 ```text
 Quadratic Equation Solver: ax² + bx + c = 0
 Enter a: 1
@@ -137,13 +122,12 @@ Root 1: 3
 Root 2: 2
 ```
 
-Route: `calculate_discriminant → two_real_roots → END`.
+Route: `START → calculate_discriminant → two_real_roots → END`.
 
 ### Example B — repeated real root
 
-Input: `a = 1, b = 2, c = 1`
+Input coefficients: `a=1, b=2, c=1`.
 
-Expected output:
 ```text
 Discriminant: 0.0
 The equation has one repeated real root.
@@ -151,13 +135,12 @@ Root 1: -1
 Root 2: -1
 ```
 
-Route: `calculate_discriminant → repeated_root → END`.
+Route: `START → calculate_discriminant → repeated_root → END`.
 
-### Example C — complex roots
+### Example C — complex conjugate roots
 
-Input: `a = 1, b = 2, c = 5`
+Input coefficients: `a=1, b=2, c=5`.
 
-Expected output:
 ```text
 Discriminant: -16.0
 The equation has two complex conjugate roots.
@@ -165,17 +148,26 @@ Root 1: (-1+2j)
 Root 2: (-1-2j)
 ```
 
-Route: `calculate_discriminant → complex_roots → END`.
+Route: `START → calculate_discriminant → complex_roots → END`.
 
-### Example D — invalid quadratic coefficient
+### Example D — invalid equation
 
-Input: `a = 0, b = 2, c = 1`
+Input coefficients: `a=0, b=2, c=1`.
 
-Expected output:
 ```text
-Input error: Coefficient 'a' must not be zero.
+Input error: Coefficient 'a' must not be zero for a quadratic equation.
 ```
 
-## 5. Key learning
+## Conditional graph
 
-The important LangGraph concept is that the routing function returns a key, and `add_conditional_edges` maps that key to a node. The destination node performs the calculation. The routing function only decides which node runs next.
+```mermaid
+flowchart TD
+    A([START]) --> B[calculate_discriminant]
+    B --> C{route_by_discriminant}
+    C -->|D > 0| D[calculate_two_real_roots]
+    C -->|D = 0| E[calculate_repeated_root]
+    C -->|D < 0| F[calculate_complex_roots]
+    D --> G([END])
+    E --> G
+    F --> G
+```
