@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conditional-workflow-llm"
+version = "0.1.0"
+description = "LLM-powered conditional workflow examples for LangGraph."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=1.0,<2.0",
+    "langchain-openai>=1.0,<2.0",
+    "python-dotenv>=1.0,<2.0",
+    "pydantic>=2.0,<3.0",
+]
+
+[project.scripts]
+question-router = "langgraph_tutorials.question_router.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
