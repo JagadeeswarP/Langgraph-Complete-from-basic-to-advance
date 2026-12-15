@@ -1,67 +1,35 @@
 # LangGraph: Complete from Basic to Advanced
 
-A structured, testable learning repository. Each example is organized as an importable Python package with separate state, node, graph, and application-entry modules.
-
-## Repository layout
-
-```text
-.
-├── src/
-│   └── langgraph_tutorials/
-│       ├── quadratic_equation/
-│       │   ├── state.py
-│       │   ├── nodes.py
-│       │   ├── graph.py
-│       │   ├── main.py
-│       │   └── __init__.py
-│       └── question_router/
-│           ├── state.py
-│           ├── nodes.py
-│           ├── graph.py
-│           ├── main.py
-│           └── __init__.py
-├── tests/
-│   └── test_quadratic_equation.py
-├── 02_Workflows/Conditional_Workflows/
-├── pyproject.toml
-├── .env.example
-└── .gitignore
-```
+A structured, hands-on learning repository for LangGraph, progressing from fundamentals to advanced agentic workflows.
 
 ## Learning roadmap
 
-1. Fundamentals — state, nodes, edges, graph compilation, and invocation.
-2. Workflows — sequential, parallel, and conditional workflows.
-3. Agents — tool calling, agent loops, and decision-making.
-4. Memory — short-term and long-term memory.
-5. RAG — retrieval-augmented generation.
-6. Advanced — persistence, streaming, human-in-the-loop, and multi-agent systems.
+1. **Fundamentals** — graph concepts, state, nodes, edges, and compilation.
+2. **Workflows** — sequential, parallel, and conditional workflows.
+3. **Agents** — tool-calling agents and agent loops.
+4. **Memory** — short-term and long-term memory.
+5. **RAG** — retrieval-augmented generation.
+6. **Advanced** — human-in-the-loop, persistence, streaming, and multi-agent systems.
 
-## Setup
+## Repository organization
 
-Python 3.10 or newer is required.
+Each topic is self-contained inside its own folder under the relevant learning section. A topic folder can include its theory, modular `src/` package, tests, `pyproject.toml`, environment template, and setup instructions.
 
-```bash
-python -m venv .venv
-# Activate the environment, then install the core package and test tools:
-pip install -e ".[dev]"
-```
+### Current topic: Conditional Workflows
 
-Run the non-LLM example and tests:
+All files for this workflow topic are located in:
 
-```bash
-quadratic-workflow
-pytest
-```
+`02_Workflows/Conditional_Workflows/`
 
-Install optional LLM dependencies:
+Start with the [Conditional Workflows guide](02_Workflows/Conditional_Workflows/README.md). It includes:
+- Theory and Mermaid diagrams.
+- A non-LLM quadratic-equation workflow.
+- An LLM-powered question-routing workflow.
+- Modular source code split into state, nodes, graph, and main modules.
+- Automated tests, dependencies, and environment configuration.
 
-```bash
-pip install -e ".[llm]"
-```
+**Important:** Run setup and installation commands from inside the topic folder, not from the repository root. See that folder's README for exact commands.
 
-Copy `.env.example` to `.env`, add your API key, and run `question-router`. Never commit your real `.env` file or API key.
+## Contribution and learning approach
 
-## Conditional workflows
-
-Read [the theory](02_Workflows/Conditional_Workflows/About_Conditional_Workflows.md), then the [non-LLM guide](02_Workflows/Conditional_Workflows/non_llm/README.md) and [LLM guide](02_Workflows/Conditional_Workflows/llm/README.md).
+For every new topic, keep its implementation, tests, dependencies, and topic-specific configuration together. This keeps examples isolated and avoids mixing dependencies across unrelated workflows.
