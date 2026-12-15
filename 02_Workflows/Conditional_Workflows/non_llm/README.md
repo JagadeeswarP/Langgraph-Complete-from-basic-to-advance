@@ -1,57 +1,49 @@
-# Non-LLM Conditional Workflow — Quadratic Equation
+# Non-LLM Conditional Workflow — Quadratic Equation Solver
 
-The executable source, tests, and project configuration are all inside the parent `Conditional_Workflows/` folder. The source is organized as a modular Python package.
+This is a standalone Python project. It demonstrates conditional routing using deterministic Python logic, without an LLM or API key.
 
-## Project files
+## Project structure
 
 ```text
-Conditional_Workflows/
-├── src/langgraph_tutorials/quadratic_equation/
-│   ├── __init__.py
-│   ├── state.py
-│   ├── nodes.py
-│   ├── graph.py
-│   └── main.py
-├── tests/test_quadratic_equation.py
-└── pyproject.toml
+non_llm/
+├── src/
+│   └── langgraph_tutorials/
+│       └── quadratic_equation/
+│           ├── __init__.py
+│           ├── state.py
+│           ├── nodes.py
+│           ├── graph.py
+│           └── main.py
+├── tests/
+│   └── test_quadratic_equation.py
+├── pyproject.toml
+└── README.md
 ```
 
-## Setup and run
+## Install and run
 
-Run these commands from the `02_Workflows/Conditional_Workflows` directory:
+Run these commands from this `non_llm/` directory:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment.
+Activate the environment:
 
-**Windows PowerShell**
-```powershell
-.venv\\Scripts\\Activate.ps1
-```
+**Windows PowerShell:** ` .venv\\Scripts\\Activate.ps1 `
 
-**macOS / Linux**
-```bash
-source .venv/bin/activate
-```
+**macOS/Linux:** `source .venv/bin/activate`
 
-Install the package and test dependency:
+Install:
 
 ```bash
 pip install -e ".[dev]"
 ```
 
-Run the CLI:
+Run:
 
 ```bash
 quadratic-workflow
-```
-
-Or:
-
-```bash
-python -m langgraph_tutorials.quadratic_equation.main
 ```
 
 Run tests:
@@ -62,41 +54,39 @@ pytest
 
 ## Understand every file
 
-### 1. `state.py` — shared graph state
+### `state.py` — shared state
 
-`QuadraticState` is a `TypedDict` describing data that nodes can read and update: coefficients `a`, `b`, `c`, the discriminant, calculated roots, and a result message. `total=False` allows nodes to add fields progressively.
+Defines `QuadraticState`, the typed structure passed between graph nodes. It stores coefficients `a`, `b`, `c`, the discriminant, roots, and a result message. `total=False` allows nodes to add fields progressively.
 
-### 2. `nodes.py` — node and routing functions
+### `nodes.py` — node functions and routing
 
-Each node receives the current state and returns a dictionary containing state updates.
+- `calculate_discriminant` computes D = b² - 4ac and returns a state update.
+- `route_by_discriminant` is a routing function, not a graph node. It returns the route key for positive, zero, or negative D.
+- `calculate_two_real_roots` applies the quadratic formula for D > 0.
+- `calculate_repeated_root` calculates the repeated root for D = 0.
+- `calculate_complex_roots` calculates conjugate roots for D < 0.
 
-- `calculate_discriminant`: calculates D = b² - 4ac.
-- `route_by_discriminant`: returns a route key for positive, zero, or negative D. This is a routing function, not a graph node.
-- `calculate_two_real_roots`: calculates two distinct real roots.
-- `calculate_repeated_root`: calculates the repeated real root.
-- `calculate_complex_roots`: calculates complex conjugate roots.
+Each node returns a dictionary. LangGraph merges that update into the shared state.
 
-### 3. `graph.py` — graph construction
+### `graph.py` — graph construction
 
-Creates `StateGraph(QuadraticState)`, registers nodes, connects `START` to the discriminant node, uses `add_conditional_edges` to choose a branch, connects each branch to `END`, and compiles the graph. It also exposes `solve_quadratic`, which validates the coefficient and invokes the graph.
+Creates a `StateGraph`, registers the calculation nodes, connects `START` to the discriminant node, and uses `add_conditional_edges` to select the correct branch. Each branch connects to `END`. `build_graph()` compiles the graph; `solve_quadratic()` validates input and invokes it.
 
-### 4. `main.py` — application entry point
+### `main.py` — entry point
 
-Reads coefficients, converts them to floats, calls `solve_quadratic`, and prints the discriminant, message, and roots. The main guard prevents the CLI from running when the module is imported.
+Reads the coefficients, invokes the workflow, and prints the discriminant, explanation, and roots. The main guard ensures the CLI runs only when this module is executed directly.
 
-### 5. `__init__.py` — package interface
+### `__init__.py` — package interface
 
-Exports the graph-building and solve functions as the package's public interface.
+Exports the public graph-building and solve functions.
 
-### 6. `tests/test_quadratic_equation.py` — automated tests
+### `tests/test_quadratic_equation.py` — automated tests
 
-Covers all three discriminant branches and checks that a zero leading coefficient is rejected.
+Checks all three discriminant branches and verifies that `a = 0` is rejected.
 
-## Execution examples and expected outputs
+## Execution examples
 
-### Example A — two distinct real roots
-
-Input: `a=1, b=-5, c=6`
+**Two distinct real roots** — input `a=1, b=-5, c=6`:
 
 ```text
 Discriminant: 1.0
@@ -107,9 +97,7 @@ Root 2: 2
 
 Route: `START → calculate_discriminant → two_real_roots → END`.
 
-### Example B — repeated real root
-
-Input: `a=1, b=2, c=1`
+**Repeated real root** — input `a=1, b=2, c=1`:
 
 ```text
 Discriminant: 0.0
@@ -120,9 +108,7 @@ Root 2: -1
 
 Route: `START → calculate_discriminant → repeated_root → END`.
 
-### Example C — complex conjugate roots
-
-Input: `a=1, b=2, c=5`
+**Complex roots** — input `a=1, b=2, c=5`:
 
 ```text
 Discriminant: -16.0
@@ -133,15 +119,13 @@ Root 2: (-1-2j)
 
 Route: `START → calculate_discriminant → complex_roots → END`.
 
-### Example D — invalid equation
-
-Input: `a=0, b=2, c=1`
+**Invalid equation** — input `a=0, b=2, c=1`:
 
 ```text
 Input error: Coefficient 'a' must not be zero for a quadratic equation.
 ```
 
-## Conditional graph
+## Workflow diagram
 
 ```mermaid
 flowchart TD
