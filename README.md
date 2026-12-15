@@ -1,20 +1,67 @@
 # LangGraph: Complete from Basic to Advanced
 
-A structured, hands-on learning repository for LangGraph, progressing from fundamentals to advanced agentic workflows.
+A structured, testable learning repository. Each example is organized as an importable Python package with separate state, node, graph, and application-entry modules.
 
-## Learning path
+## Repository layout
 
-1. **Fundamentals** — graph concepts, state, nodes, edges, and compilation.
-2. **Workflows** — sequential, parallel, and conditional workflows.
-3. **Agents** — tool-calling agents and agent loops.
-4. **Memory** — short-term and long-term memory.
-5. **RAG** — retrieval-augmented generation workflows.
-6. **Advanced** — human-in-the-loop, persistence, streaming, and multi-agent systems.
+```text
+.
+├── src/
+│   └── langgraph_tutorials/
+│       ├── quadratic_equation/
+│       │   ├── state.py
+│       │   ├── nodes.py
+│       │   ├── graph.py
+│       │   ├── main.py
+│       │   └── __init__.py
+│       └── question_router/
+│           ├── state.py
+│           ├── nodes.py
+│           ├── graph.py
+│           ├── main.py
+│           └── __init__.py
+├── tests/
+│   └── test_quadratic_equation.py
+├── 02_Workflows/Conditional_Workflows/
+├── pyproject.toml
+├── .env.example
+└── .gitignore
+```
 
-Each topic contains:
-- `About_<Topic>.md` — theory, terminology, diagrams, and design intuition.
-- `non_llm/` — implementations that do not call an LLM.
-- `llm/` — implementations that use an LLM.
-- `README.md` — code walkthroughs and run instructions.
+## Learning roadmap
 
-The current module is **Conditional Workflows**.
+1. Fundamentals — state, nodes, edges, graph compilation, and invocation.
+2. Workflows — sequential, parallel, and conditional workflows.
+3. Agents — tool calling, agent loops, and decision-making.
+4. Memory — short-term and long-term memory.
+5. RAG — retrieval-augmented generation.
+6. Advanced — persistence, streaming, human-in-the-loop, and multi-agent systems.
+
+## Setup
+
+Python 3.10 or newer is required.
+
+```bash
+python -m venv .venv
+# Activate the environment, then install the core package and test tools:
+pip install -e ".[dev]"
+```
+
+Run the non-LLM example and tests:
+
+```bash
+quadratic-workflow
+pytest
+```
+
+Install optional LLM dependencies:
+
+```bash
+pip install -e ".[llm]"
+```
+
+Copy `.env.example` to `.env`, add your API key, and run `question-router`. Never commit your real `.env` file or API key.
+
+## Conditional workflows
+
+Read [the theory](02_Workflows/Conditional_Workflows/About_Conditional_Workflows.md), then the [non-LLM guide](02_Workflows/Conditional_Workflows/non_llm/README.md) and [LLM guide](02_Workflows/Conditional_Workflows/llm/README.md).
