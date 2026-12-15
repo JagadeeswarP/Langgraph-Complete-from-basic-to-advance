@@ -1,40 +1,34 @@
 # Conditional Workflows in LangGraph
 
-This module demonstrates conditional routing in two working examples.
+This module demonstrates conditional routing through two modular Python implementations.
 
-## Folder layout
+## Learning material
+
+- [About Conditional Workflows](About_Conditional_Workflows.md) — concepts, routing, and graph design.
+- [Non-LLM implementation guide](non_llm/README.md) — quadratic equation solver, modular source layout, line-by-line file responsibilities, test cases, and expected outputs.
+- [LLM implementation guide](llm/README.md) — structured-output classification and category-based answer routing.
+
+## Source package layout
 
 ```text
-Conditional_Workflows/
-├── About_Conditional_Workflows.md
-├── non_llm/
-│   ├── main.py
-│   ├── requirements.txt
-│   └── README.md
-├── llm/
-│   ├── main.py
-│   ├── requirements.txt
-│   ├── .env.example
-│   ├── .gitignore
-│   └── README.md
-└── README.md
+src/langgraph_tutorials/
+├── quadratic_equation/
+│   ├── __init__.py
+│   ├── state.py
+│   ├── nodes.py
+│   ├── graph.py
+│   └── main.py
+└── question_router/
+    ├── __init__.py
+    ├── state.py
+    ├── nodes.py
+    ├── graph.py
+    └── main.py
 ```
 
-## Implementations
+## Recommended learning order
 
-### 1. Non-LLM — quadratic equation solver
-
-Uses Python mathematics to calculate the discriminant and conditionally route to one of three nodes: two real roots, one repeated root, or complex roots.
-
-Start here. No API key is needed. Follow the line-by-line explanation and sample runs in [non_llm/README.md](non_llm/README.md).
-
-### 2. LLM — question category router
-
-Uses an OpenAI chat model to classify a question as technical, career, or general, then routes it to the corresponding answer node. See [llm/README.md](llm/README.md) for setup, code walkthrough, and representative runs.
-
-## Learning order
-
-1. Read [About_Conditional_Workflows.md](About_Conditional_Workflows.md) for the concepts.
-2. Run the non-LLM example and trace the state through each node.
-3. Run the LLM example after configuring your API key.
-4. Compare deterministic Python routing with model-based classification.
+1. Read the theory.
+2. Study the non-LLM package: state → nodes → graph → main.
+3. Run the examples and tests.
+4. Study the LLM package and compare model-based classification with deterministic routing.
